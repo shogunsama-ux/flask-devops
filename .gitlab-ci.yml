@@ -10,8 +10,8 @@ variables:
 build:
   stage: build
   image: docker:latest
-  services:
-    - docker:dind
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
   script:
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
     - docker save $IMAGE_NAME:$IMAGE_TAG > image.tar
@@ -29,13 +29,10 @@ test:
 deploy:
   stage: deploy
   image: docker:latest
-  services:
-    - docker:dind
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
   script:
     - docker load < image.tar
     - echo "Déploiement sur Kubernetes..."
-  artifacts:
-    paths:
-      - image.tar
   dependencies:
     - build
