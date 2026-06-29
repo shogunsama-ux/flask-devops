@@ -14,7 +14,8 @@ build:
     DOCKER_HOST: unix:///var/run/docker.sock
   script:
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
-    - docker save $IMAGE_NAME:$IMAGE_TAG > image.tar
+    - docker tag $IMAGE_NAME:$IMAGE_TAG $IMAGE_NAME:latest
+    - docker save $IMAGE_NAME:latest > image.tar
   artifacts:
     paths:
       - image.tar
@@ -33,6 +34,9 @@ deploy:
     DOCKER_HOST: unix:///var/run/docker.sock
   script:
     - docker load < image.tar
-    - echo "Déploiement sur Kubernetes..."
+    - minikube image load image.tar
+    - kubectl apply -f k8s/deployment.yml
+    - kubectl apply -f k8s/service.yml
+    - kubectl rollout status deployment/flask-app
   dependencies:
     - build
