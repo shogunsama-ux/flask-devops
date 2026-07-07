@@ -29,10 +29,10 @@ test:
 
 deploy:
   stage: deploy
-  image: bitnami/kubectl:latest
+  image: alpine/k8s:1.30.0
   script:
-    - echo $KUBECONFIG_DATA | base64 -d > kubeconfig
-    - export KUBECONFIG=kubeconfig
+    - echo "$KUBECONFIG_DATA" | base64 -d > /tmp/kubeconfig
+    - export KUBECONFIG=/tmp/kubeconfig
     - kubectl apply -f k8s/deployment.yml
     - kubectl apply -f k8s/service.yml
     - kubectl rollout status deployment/flask-app
