@@ -34,6 +34,7 @@ deploy:
     - echo "$KUBECONFIG_DATA" | base64 -d > /tmp/kubeconfig
     - export KUBECONFIG=/tmp/kubeconfig
     - sed -i 's/192.168.49.2/172.19.0.5/g' /tmp/kubeconfig
+    - kubectl config set-cluster minikube --insecure-skip-tls-verify=true
     - kubectl apply --validate=false -f k8s/deployment.yml
     - kubectl apply --validate=false -f k8s/service.yml
     - kubectl rollout status deployment/flask-app
