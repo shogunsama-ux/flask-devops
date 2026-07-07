@@ -33,8 +33,9 @@ deploy:
   script:
     - echo "$KUBECONFIG_DATA" | base64 -d > /tmp/kubeconfig
     - export KUBECONFIG=/tmp/kubeconfig
-    - kubectl apply -f k8s/deployment.yml
-    - kubectl apply -f k8s/service.yml
+    - sed -i 's/192.168.49.2/172.17.0.1/g' /tmp/kubeconfig
+    - kubectl apply --validate=false -f k8s/deployment.yml
+    - kubectl apply --validate=false -f k8s/service.yml
     - kubectl rollout status deployment/flask-app
   dependencies:
     - build
