@@ -30,9 +30,9 @@ test:
 deploy:
   stage: deploy
   image: bitnami/kubectl:latest
-  variables:
-    DOCKER_HOST: unix:///var/run/docker.sock
   script:
+    - echo $KUBECONFIG_DATA | base64 -d > kubeconfig
+    - export KUBECONFIG=kubeconfig
     - kubectl apply -f k8s/deployment.yml
     - kubectl apply -f k8s/service.yml
     - kubectl rollout status deployment/flask-app
