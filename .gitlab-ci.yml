@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - security
   - deploy
 
 variables:
@@ -26,6 +27,17 @@ test:
   script:
     - pip install -r requirements.txt
     - pytest test_app.py -v
+
+security:
+  stage: security
+  image: docker:latest
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+  script:
+    - docker load < image.tar
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --exit-code 0 --severity HIGH,CRITICAL flask-app:latest
+  dependencies:
+    - build
 
 deploy:
   stage: deploy
