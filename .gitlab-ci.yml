@@ -1,107 +1,57 @@
 stages:
-
   - build
-
   - test
-
   - security
-
   - deploy
 
-
-
 variables:
-
   IMAGE_NAME: flask-app
-
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
 
-
-
 build:
-
   stage: build
-
   image: docker:latest
-
   variables:
-
     DOCKER_HOST: unix:///var/run/docker.sock
-
   script:
-
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
-
     - docker tag $IMAGE_NAME:$IMAGE_TAG $IMAGE_NAME:latest
-
     - docker save $IMAGE_NAME:latest > image.tar
-
   artifacts:
-
     paths:
-
       - image.tar
 
-
-
 test:
-
   stage: test
-
   image: python:3.11-slim
-
   script:
-
     - pip install -r requirements.txt
-
     - pytest test_app.py -v
 
-
-
 security:
-
   stage: security
-
   image: docker:latest
-
   variables:
-
     DOCKER_HOST: unix:///var/run/docker.sock
-
   script:
-
     - docker load < image.tar
-
     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --exit-code 0 --severity HIGH,CRITICAL flask-app:latest
-
   dependencies:
-
     - build
 
-
-
 deploy:
-
   stage: deploy
-
   image: alpine/k8s:1.30.0
-
   script:
-
     - echo "$KUBECONFIG_DATA" | base64 -d > /tmp/kubeconfig
-
     - export KUBECONFIG=/tmp/kubeconfig
-
-    - sed -i "s/192.168.49.2/$MINIKUBE_IP/g" /tmp/kubeconfig
-
+    # 1. Remplace l'IP d'origine dans le kubeconfig par la passerelle Docker
+    - sed -i -E "s/https:\/\/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:8443/https:\/\/172.17.0.1:8443/g" /tmp/kubeconfig
+    # 2. Désactive la vérification TLS
     - kubectl config set-cluster minikube --insecure-skip-tls-verify=true
-
+    # 3. Application des manifestes
     - kubectl apply --validate=false -f k8s/deployment.yml
-
     - kubectl apply --validate=false -f k8s/service.yml
-
     - kubectl rollout status deployment/flask-app
-
   dependencies:
-
     - build
