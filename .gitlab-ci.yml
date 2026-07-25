@@ -45,11 +45,9 @@ deploy:
   script:
     - echo "$KUBECONFIG_DATA" | base64 -d > /tmp/kubeconfig
     - export KUBECONFIG=/tmp/kubeconfig
-    # 1. Remplace l'IP d'origine dans le kubeconfig par la passerelle Docker
-    - sed -i -E "s/https:\/\/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:8443/https:\/\/172.17.0.1:8443/g" /tmp/kubeconfig
-    # 2. Désactive la vérification TLS
+    # Redirige l'API Kubernetes vers l'hôte physique via la passerelle
+    - sed -i -E "s/https:\/\/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:8443/https:\/\/host.docker.internal:8443/g" /tmp/kubeconfig
     - kubectl config set-cluster minikube --insecure-skip-tls-verify=true
-    # 3. Application des manifestes
     - kubectl apply --validate=false -f k8s/deployment.yml
     - kubectl apply --validate=false -f k8s/service.yml
     - kubectl rollout status deployment/flask-app
