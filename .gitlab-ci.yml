@@ -45,7 +45,6 @@ deploy:
   script:
     - echo "$KUBECONFIG_DATA" | base64 -d > /tmp/kubeconfig
     - export KUBECONFIG=/tmp/kubeconfig
-    # On cible l'IP interne Minikube qui reste constante peu importe ton Wi-Fi
     - sed -i -E "s/https:\/\/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:8443/https:\/\/192.168.49.2:8443/g" /tmp/kubeconfig
     - kubectl config set-cluster minikube --insecure-skip-tls-verify=true
     - kubectl apply --validate=false -f k8s/deployment.yml
