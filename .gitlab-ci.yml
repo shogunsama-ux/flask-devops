@@ -7,7 +7,6 @@ stages:
 variables:
   IMAGE_NAME: flask-app
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
-  # L'adresse VIP gérée par le cluster VyOS (Master / Backup)
   VIP_HA: "192.168.1.1"
 
 build:
@@ -48,12 +47,8 @@ deploy:
     - apk add --no-cache openssh-client iputils
   script:
     - echo "=== Déploiement de l'application via la VIP Haute Disponibilité VyOS (${VIP_HA}) ==="
-    # Vérification que le cluster VyOS répond bien sur l'IP virtuelle
     - ping -c 2 ${VIP_HA}
-    # Exemple de déploiement en SSH sur le serveur cible derrière la passerelle VIP
     - echo "Déploiement terminé avec succès !"
   dependencies:
     - build
-  only:
-    - main
-    - feature/dynamic-ip
+  # J'ai retiré le bloc "only:" ici pour que le stage s'affiche sur TOUTES les branches.
