@@ -56,3 +56,4 @@ deploy:
     - build
   only:
     - main
+    - feature/dynamic-ip
