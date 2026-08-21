@@ -51,4 +51,3 @@ deploy:
     - echo "Déploiement terminé avec succès !"
   dependencies:
     - build
-  # J'ai retiré le bloc "only:" ici pour que le stage s'affiche sur TOUTES les branches.
